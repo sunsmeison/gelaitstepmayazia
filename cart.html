@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cart - STEP SHOP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+      /* --- UNIFIED STYLE SYSTEM --- */
+      * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Google Sans', sans-serif; }
+      body { background-color: #f4f4f4; color: #131921; }
+
+      /* NAVY HEADER */
+      header { 
+        background: #131921; 
+        color: white; 
+        padding: 10px 20px; 
+        display: flex; 
+        align-items: center; 
+        justify-content: space-between; 
+        position: sticky; 
+        top: 0; 
+        z-index: 1000; 
+      }
+      header .left { display: flex; align-items: center; gap: 15px; }
+      .logo h1 { font-size: 16px; line-height: 1; color: #febd69; margin: 0; }
+      #pfp { width: 35px; height: 35px; border-radius: 50%; border: 2px solid #febd69; object-fit: cover; }
+      #profile-name { font-size: 14px; color: #fff; }
+
+      /* "YOUR CART" HEADER */
+      .head { padding: 30px 20px; background: white; text-align: center; border-bottom: 1px solid #ddd; margin-bottom: 20px; }
+      .head h1 { font-size: 32px; font-weight: 700; }
+      .span22 { color: #febd69; }
+
+      /* CART PAGE WRAPPER */
+      .cart-page { 
+        max-width: 1200px; 
+        margin: 0 auto; 
+        padding: 0 20px 40px; 
+        display: grid; 
+        grid-template-columns: 1fr 350px; 
+        gap: 20px; 
+      }
+
+      /* CART CARD FIXES */
+      .cart-card { 
+        background: white; 
+        border-radius: 8px; 
+        padding: 20px; 
+        margin-bottom: 15px; 
+        display: flex; 
+        gap: 20px; 
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+      }
+      .cart-card img { 
+        width: 120px; 
+        height: 120px; 
+        object-fit: contain; 
+        background: white; 
+        flex-shrink: 0;
+      }
+
+      .cart-card-info { flex: 1; }
+      .cart-card-info h3 { font-size: 16px; color: #007185; margin-bottom: 8px; }
+      
+      .cart-card-meta { display: flex; gap: 15px; margin-bottom: 10px; font-size: 12px; }
+      .meta-label { color: #666; margin-right: 4px; }
+      .in-stock { color: #007600; font-weight: bold; }
+
+      .cart-card-price { margin-top: 10px; }
+      .price-current { font-size: 20px; font-weight: bold; color: #B12704; }
+      .price-original { text-decoration: line-through; color: #666; margin-left: 8px; font-size: 14px; }
+      .badge-discount { background: #CC0C39; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-left: 8px; }
+
+      /* ACTIONS */
+      .cart-card-actions { text-align: right; display: flex; flex-direction: column; justify-content: space-between; }
+      .qty-control { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 8px; background: #F0F2F2; box-shadow: 0 2px 5px rgba(15,17,17,.15); }
+      .qty-control button { padding: 8px 15px; border: none; background: transparent; cursor: pointer; font-size: 18px; }
+      .qty-control span { padding: 0 10px; font-weight: bold; }
+      
+      .remove-btn { background: none; border: none; color: #007185; cursor: pointer; text-decoration: underline; font-size: 13px; margin-top: 10px; }
+      .remove-btn:hover { color: #C7511F; }
+
+      /* SUMMARY SECTION */
+      .cart-summary { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); position: sticky; top: 80px; }
+      .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 16px; }
+      .summary-row.total { border-top: 1px solid #eee; padding-top: 15px; font-size: 20px; font-weight: bold; }
+      .summary-row.total span:last-child { color: #B12704; }
+
+      .checkout-btn { 
+        width: 100%; 
+        background: #febd69; 
+        border: 1px solid #a88734; 
+        padding: 12px; 
+        border-radius: 8px; 
+        font-weight: bold; 
+        cursor: pointer; 
+        box-shadow: 0 2px 5px rgba(213,217,217,.5); 
+      }
+      .checkout-btn:hover { background: #f3a847; }
+
+      /* EMPTY STATE */
+      .empty-cart { grid-column: 1 / -1; background: white; padding: 60px; text-align: center; border-radius: 8px; }
+      .empty-cart p { font-size: 18px; margin-bottom: 20px; }
+      .empty-cart button { background: #febd69; border: 1px solid #a88734; padding: 10px 30px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+      @media (max-width: 900px) {
+        .cart-page { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="left">
+        <div class="logo" onclick="window.location.href = 'index.html'" style="cursor: pointer">
+          <h1>STEP</h1>
+          <h1>SHOP</h1>
+        </div>
+        <img src="34AD2.jpg" id="pfp" />
+        <span id="profile-name">Guest</span>
+      </div>
+      <div style="font-size: 14px; font-weight: bold; color: #febd69;">
+        <i class="fa-solid fa-cart-shopping"></i> CHECKOUT
+      </div>
+    </header>
+
+    <div class="head">
+      <h1>Your <span class="span22">Cart</span></h1>
+    </div>
+
+    <div class="cart-page">
+      <div id="cart-container">
+        </div>
+      <div id="cart-summary">
+        </div>
+    </div>
+
+    <script src="cart.js"></script>
+  </body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - STEP SHOP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+      /* --- STEP SHOP THEME --- */
+      * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Google Sans', sans-serif; }
+      body { background-color: #f4f4f4; color: #131921; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+
+      /* SIDE BACK BUTTON */
+      .back-btn { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); text-decoration: none; display: flex; flex-direction: column; align-items: center; font-weight: bold; font-size: 20px; transition: 0.3s; z-index: 10; }
+      .back-btn span { display: block; line-height: 1.2; text-align: center; }
+      .back-btn .span1 { color: #131921; }
+      .back-btn .span2 { color: #febd69; }
+      .back-btn .span3 { color: #131921; }
+      .back-btn .span4 { color: #febd69; }
+      .back-btn:hover { opacity: 0.7; }
+
+      /* REGISTRATION CARD */
+      .registration { background: white; width: 100%; max-width: 500px; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #131921; position: relative; }
+      
+      h2 { text-align: center; font-size: 32px; margin-bottom: 30px; letter-spacing: -1px; }
+      h2 .span1, h2 .span3 { color: #131921; }
+      h2 .span2, h2 .span4 { color: #febd69; }
+
+      /* FORM LAYOUT */
+      form { display: flex; flex-direction: column; gap: 15px; }
+      .input-group { display: flex; gap: 10px; }
+      
+      input, select { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; outline: none; transition: 0.2s; }
+      input:focus, select:focus { border-color: #febd69; box-shadow: 0 0 5px rgba(254, 189, 105, 0.4); }
+
+      /* ORANGE REGISTER BUTTON */
+      button { margin-top: 10px; background: #febd69; border: 1px solid #a88734; color: #111; padding: 14px; border-radius: 4px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.2s; }
+      button:hover { background: #f3a847; }
+
+      /* MESSAGES */
+      #message { margin-top: 20px; text-align: center; font-size: 14px; font-weight: bold; min-height: 20px; }
+      .success { color: #007600; }
+      .error { color: #B12704; }
+
+      @media (max-width: 600px) {
+        .input-group { flex-direction: column; gap: 15px; }
+        .back-btn { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <a href="index.html" class="back-btn">
+      <span class="span1">B <br> <</span>
+      <span class="span2">A <br> -</span>
+      <span class="span3">C <br> -</span>
+      <span class="span4">K <br> -</span>
+    </a>
+
+    <div class="registration">
+      <h2>
+        <span class="span1">Re</span><span class="span2">gi</span><span class="span3">st</span><span class="span4">er</span>
+      </h2>
+
+      <form id="register-form">
+        <div class="input-group">
+          <input type="text" id="firstName" placeholder="First Name" required />
+          <input type="text" id="lastName" placeholder="Last Name" required />
+        </div>
+        
+        <div class="input-group">
+          <input type="number" id="age" placeholder="Age" required />
+          <input type="email" id="email" placeholder="Email Address" required />
+        </div>
+        
+        <input type="password" id="password" placeholder="Create Password" required />
+        <input type="text" id="address" placeholder="Shipping Address" />
+        
+        <div class="input-group">
+          <input type="text" id="phone" placeholder="Phone Number" />
+          <input type="text" id="zipcode" placeholder="Zipcode" />
+        </div>
+        
+        <select id="gender">
+          <option value="null">Select Gender</option>
+          <option value="MALE">Male</option>
+          <option value="FEMALE">Female</option>
+        </select>
+        
+        <button type="button" onclick="register()">Create Step Shop Account</button>
+      </form>
+
+      <p id="message"></p>
+    </div>
+
+    <script>
+      const BASE = "https://api.everrest.educata.dev";
+
+      async function register() {
+        const msg = document.getElementById("message");
+        msg.textContent = "Processing...";
+        msg.className = "";
+
+        const body = {
+          firstName: document.getElementById("firstName").value,
+          lastName: document.getElementById("lastName").value,
+          age: Number(document.getElementById("age").value),
+          email: document.getElementById("email").value,
+          password: document.getElementById("password").value,
+          address: document.getElementById("address").value,
+          phone: document.getElementById("phone").value,
+          zipcode: document.getElementById("zipcode").value,
+          gender: document.getElementById("gender").value,
+          avatar: `https://api.dicebear.com/7.x/pixel-art/svg?seed=${Date.now()}`,
+        };
+
+        const res = await fetch(`${BASE}/auth/sign_up`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          msg.textContent = `Registered! Welcome ${data.firstName}. Check your email.`;
+          msg.className = "success";
+          document.getElementById("register-form").reset();
+          setTimeout(() => (window.location.href = "index.html"), 2500);
+        } else {
+          msg.textContent = `Error: ${data.message || "Something went wrong"}`;
+          msg.className = "error";
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Step Shop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    
+    <style>
+      /* --- MyGela Style System --- */
+      * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Google Sans', sans-serif; }
+      body { background-color: #f4f4f4; color: #131921; }
+
+      /* Navy Header Style (Matches your MyGela screenshot) */
+      header { 
+        background: #131921; 
+        color: white; 
+        padding: 10px 20px; 
+        display: flex; 
+        align-items: center; 
+        justify-content: space-between; 
+        position: sticky; 
+        top: 0; 
+        z-index: 1000; 
+      }
+      header .left { display: flex; align-items: center; gap: 15px; }
+      .logo h1 { font-size: 16px; line-height: 1; color: #febd69; margin: 0; }
+      #pfp { width: 35px; height: 35px; border-radius: 50%; border: 2px solid #febd69; object-fit: cover; }
+
+      header .controls { flex-grow: 1; margin: 0 30px; display: flex; gap: 10px; max-width: 600px; }
+      #search { width: 100%; padding: 8px 12px; border-radius: 4px; border: none; outline: none; }
+      #sort { padding: 8px; border-radius: 4px; border: none; cursor: pointer; }
+
+      .cart a { color: white; text-decoration: none; text-align: center; display: block; }
+      .cart i { font-size: 18px; color: #febd69; }
+      .cart span { font-size: 10px; display: block; font-weight: bold; }
+
+      /* Stats Hero Section */
+      .head { padding: 40px 20px; background: white; text-align: center; border-bottom: 1px solid #ddd; }
+      .head h1 { font-size: 32px; margin-bottom: 20px; }
+      .span22, .span44 { color: #febd69; }
+      .stats { display: flex; justify-content: center; gap: 15px; margin-top: 15px; }
+      .stat-box { background: #f8f8f8; padding: 10px 15px; border-radius: 6px; border: 1px solid #eee; min-width: 100px; }
+      .stat-box strong { display: block; font-size: 18px; color: #131921; }
+
+      /* Filters */
+      .filters { display: flex; justify-content: center; padding: 20px; gap: 8px; flex-wrap: wrap; }
+      .filter-btn { padding: 6px 18px; border: 1px solid #ccc; background: white; border-radius: 20px; cursor: pointer; font-size: 13px; }
+      .filter-btn.active { background: #131921; color: white; border-color: #131921; }
+
+      /* --- PRODUCT GRID --- */
+      .grid-wrapper { max-width: 1300px; margin: 0 auto; padding: 0 20px 40px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+
+      .card { 
+        background: white; 
+        border-radius: 8px; 
+        padding: 15px; 
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08); 
+        transition: 0.2s; 
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+      }
+      .card:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+      /* Fixed Card Image Height (Important) */
+      .card-img { 
+        width: 100%; 
+        height: 180px; 
+        object-fit: contain; 
+        background-color: white;
+        margin-bottom: 15px;
+      }
+
+      .card-title { font-weight: bold; font-size: 14px; height: 38px; overflow: hidden; margin-bottom: 10px; color: #007185; }
+      .price-current { color: #B12704; font-size: 18px; font-weight: bold; margin-bottom: 15px; }
+
+      /* Orange Buttons */
+      .add-to-cart-btn, #addToCart, #login-submit-btn {
+        background: #febd69;
+        border: 1px solid #a88734;
+        padding: 10px;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        width: 100%;
+        margin-top: auto; 
+      }
+      .add-to-cart-btn:hover { background: #f3a847; }
+
+      /* --- MODALS & THUMBNAIL FIXES --- */
+      #login-overlay, .modal-overlay { 
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+        background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 2000; 
+      }
+      #login-overlay.open, .modal-overlay.open { display: flex; }
+
+      #login-box, .modal { background: white; padding: 30px; border-radius: 8px; position: relative; }
+      #login-box { width: 350px; }
+      .modal { width: 90%; max-width: 850px; display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+      
+      .modal-img { width: 100%; max-height: 350px; object-fit: contain; }
+      .modal-close { position: absolute; top: 15px; right: 15px; cursor: pointer; font-size: 20px; color: #666; }
+
+      /* THE FIX: Constraints the thumbnail list and shrinks individual images */
+      .thumbs {
+          display: flex;
+          gap: 10px;
+          margin-top: 15px;
+          justify-content: center;
+          width: 100%;
+          max-width: 350px; /* Constraints the list width */
+          margin-left: auto;
+          margin-right: auto;
+          flex-wrap: nowrap; /* Prevents wrapping if you want a scroll */
+          overflow-x: auto; /* Adds a scrollbar if images overflow the max-width */
+      }
+
+      /* THE IMAGE FIX: Shrinks the actual images and makes them uniform */
+      .thumbs img {
+          width: 50px;
+          height: 50px;
+          object-fit: contain; /* Prevents stretching */
+          cursor: pointer;
+          border: 1px solid #eee;
+          border-radius: 4px;
+          background: #fff;
+          flex-shrink: 0; /* Prevents images from crushing each other */
+      }
+
+      /* Active Thumbnail Style */
+      .thumbs img.active {
+          border: 2px solid #febd69;
+      }
+    </style>
+  </head>
+  <body>
+
+    <div id="login-overlay">
+      <div id="login-box">
+        <i class="fa-solid fa-x" id="x" onclick="document.getElementById('login-overlay').classList.remove('open')"></i>
+        <h2 style="margin-bottom: 15px;">Sign In</h2>
+        <input type="email" id="login-email" placeholder="Email" style="width:100%; padding:10px; margin-bottom:10px;" />
+        <input type="password" id="login-password" placeholder="Password" style="width:100%; padding:10px; margin-bottom:15px;" />
+        <button id="login-submit-btn">Sign In</button>
+        <p id="login-error" style="color: red; font-size: 12px; margin-top: 5px;"></p>
+        <div style="margin-top: 20px; text-align: center; font-size: 13px;">
+          <a href="register.html" style="color: #007185; text-decoration: none;">Don't have an account? Click here</a>
+        </div>
+      </div>
+    </div>
+
+    <header>
+      <div class="left">
+        <div class="logo">
+          <h1>STEP</h1>
+          <h1>SHOP</h1>
+        </div>
+        <img src="34AD2.jpg" id="pfp" alt="Profile" />
+        <span id="profile-name">Guest</span>
+      </div>
+      
+      <div class="controls">
+        <input type="text" id="search" placeholder="Search products…" />
+        <select id="sort">
+          <option value="">Sort by…</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="rating">Top Rated</option>
+        </select>
+      </div>
+
+      <div class="cart">
+        <a href="cart.html">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span>CART</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="head">
+      <h1>
+        <span class="span11">The</span> <span class="span22">Gear</span><br />
+        <span class="span33">You</span> <span class="span44">Need</span>
+      </h1>
+      <div class="stats">
+        <div class="stat-box">
+          <strong id="stat-total">0</strong> Products
+        </div>
+        <div class="stat-box">
+          <strong id="stat-brands">—</strong> Brands
+        </div>
+        <div class="stat-box">
+          <strong id="stat-cats">—</strong> Categories
+        </div>
+      </div>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-cat="all">All</button>
+    </div>
+
+    <div class="grid-wrapper">
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="pagination" id="Pages" style="display:flex; justify-content:center; padding-bottom:40px;"></div>
+
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="modal" id="modal">
+        <button class="modal-close" id="modal-close" onclick="document.getElementById('modal-overlay').classList.remove('open')">✕</button>
+        <div class="modal-left">
+           <img class="modal-img" id="modal-main-img" src="" alt="" />
+           <div class="thumbs" id="modal-thumbs"></div>
+        </div>
+        <div class="modal-body">
+          <h2 id="modal-title" style="margin-bottom:10px;"></h2>
+          <p class="modal-desc" id="modal-desc" style="font-size:14px; color:#555; margin-bottom:15px;"></p>
+          <div class="modal-specs" id="modal-specs" style="margin-bottom:15px;"></div>
+          <div class="modal-price" id="modal-price" style="margin-bottom:15px; font-size:22px; font-weight:bold; color:#B12704;"></div>
+          
+          <div id="modal-rating" style="background:#f9f9f9; padding:10px; border-radius:5px; margin-bottom:15px;">
+            <p style="font-size:12px; font-weight:bold;">Rate this product:</p>
+            <div id="stars" style="color: #ddd; font-size: 20px; cursor: pointer;">
+              <span class="star" data-value="1">★</span>
+              <span class="star" data-value="2">★</span>
+              <span class="star" data-value="3">★</span>
+              <span class="star" data-value="4">★</span>
+              <span class="star" data-value="5">★</span>
+            </div>
+            <p id="rating-message" style="font-size:11px;"></p>
+          </div>
+          <button id="addToCart">ADD TO CART</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
